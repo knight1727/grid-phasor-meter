@@ -1,0 +1,15 @@
+{
+  "name": "grid-phasor-meter",
+  "version": "1.0.0",
+  "description": "Measures the phasor and frequency of a grid voltage from samples",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "experiments": "node scripts/experiments.js"
+  }
+}

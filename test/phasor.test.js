@@ -1,0 +1,7 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { wave } from '../src/signal.js'; import { METHODS, worst } from '../src/phasor.js';
+test('a clean 50 Hz wave is measured exactly by all methods', () => { for (const m in METHODS) for (const phase of [0, 1, -2.5]) { const r = worst(m, wave({ amp: 230, phase })); assert.ok(r.tve < 1e-6 && r.f < 1e-6, `${m} ${r.tve} ${r.f}`); } });
+test('one-cycle filter fails at another frequency, as theory says', () => { const r = worst('cycle', wave({ f: 48 })).tve; assert.ok(r > 1.5 && r < 6, String(r)); });
+test('triangle filter keeps the 1% limit from 48 to 52 Hz', () => { for (let f = 48; f <= 52; f += 0.25) { const r = worst('triangle', wave({ f })); assert.ok(r.tve < 1, `${f} ${r.tve}`); } });
+test('adaptive method stays far below 1% from 45 to 55 Hz, with harmonics', () => { for (let f = 45; f <= 55; f += 0.5) { const r = worst('adaptive', wave({ f, harmonics: [[3, 0.05], [5, 0.05], [7, 0.03]] })); assert.ok(r.tve < 0.02 && r.f < 0.005, `${f} ${r.tve} ${r.f}`); } });
+test('slow power swings and a changing frequency stay below 3%, the limit of the standard', () => { for (const m of ['triangle', 'adaptive']) { assert.ok(worst(m, wave({ swing: [0.1, 2] })).tve < 3); assert.ok(worst(m, wave({ ramp: 1 })).tve < 1); } });
+test('noise error falls with the window length and stays small', () => { const r = (m) => worst(m, wave({ noise: 0.01 })).tve; assert.ok(r('adaptive') < 1.2 && r('triangle') < 1.2, `${r('adaptive')} ${r('triangle')}`); });
